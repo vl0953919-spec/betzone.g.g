@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmación de pago — Demo (Simulación automática)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Proceso de pago (Demo)</h1>
+    <p>La demo simula una pasarela de pago. Puedes esperar a que se simule automáticamente o hacer clic en el botón para simular manualmente.</p>
+    <button id="payBtn" class="btn primary">Simular pago</button>
+    <p class="note">En una integración real, aquí iría la respuesta del gateway de pago.</p>
+  </main>
+
+  <!-- Popup / Modal -->
+  <div id="popup" class="overlay" aria-hidden="true" role="dialog" aria-labelledby="popupTitle">
+    <div class="popup-content" role="document">
+      <h2 id="popupTitle">¡Has caído!</h2>
+      <p>Si quieres aprender cómo prevenirlo, haz clic abajo 👇</p>
+      <div class="actions">
+        <a id="openPresentation" class="btn danger" target="_blank" rel="noopener noreferrer"
+           href="https://docs.google.com/presentation/d/1_6YoNMNkKDQOU5yQ3XB4PpHpI1q19sEi/edit?usp=drive_link">Ver presentación</a>
+        <button id="closePopup" class="btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const payBtn = document.getElementById('payBtn');
+    const popup = document.getElementById('popup');
+    const closePopup = document.getElementById('closePopup');
+
+    function showPopupAfterPayment() {
+      payBtn.disabled = true;
+      payBtn.textContent = 'Procesando...';
+      setTimeout(() => {
+        payBtn.textContent = 'Pago confirmado ✔️';
+        // Show popup after confirmation
+        popup.style.display = 'flex';
+        popup.setAttribute('aria-hidden', 'false');
+      }, 1500);
+    }
+
+    // Manual simulation
+    payBtn.addEventListener('click', () => {
+      showPopupAfterPayment();
+    });
+
+    // Auto-simulate on page load unless ?auto=false is present
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const auto = params.get('auto');
+      if (auto === 'false') return; // don't auto-simulate
+      // small delay to mimic real flow and ensure UI rendered
+      setTimeout(() => {
+        showPopupAfterPayment();
+      }, 800);
+    });
+
+    // Close action
+    closePopup.addEventListener('click', () => {
+      popup.style.display = 'none';
+      popup.setAttribute('aria-hidden', 'true');
+    });
+
+    // Clicking outside the content closes the popup
+    popup.addEventListener('click', (e) => {
+      if (e.target === popup) {
+        popup.style.display = 'none';
+        popup.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // Accessibility: close with Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && popup.style.display === 'flex') {
+        popup.style.display = 'none';
+        popup.setAttribute('aria-hidden', 'true');
+      }
+    });
+  </script>
+</body>
+</html>
